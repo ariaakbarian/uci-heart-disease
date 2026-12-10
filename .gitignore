@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Written by notebooks/cleveland.ipynb
+cleveland_clean.csv
+notebooks/cleveland_clean.csv
