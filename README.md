@@ -61,6 +61,34 @@ The processed files have the 14 attributes listed in `data/uci/heart-disease.nam
 
 The four sites are not samples from the same population. Disease is present in 36.1% of the Hungarian rows and 93.5% of the Swiss rows. A rate computed on all 920 rows mixes those referral patterns.
 
+## Inside each hospital
+
+Means below use the non-missing values at that site. Switzerland has no cholesterol values after zeros are removed, and only 8 rows with `num = 0`. Long Beach is missing peak heart rate and exercise angina on 26.5% of rows.
+
+| Site | Mean age | Mean thalach | Mean oldpeak |
+|---|---:|---:|---:|
+| Cleveland | 54.4 | 149.6 | 1.04 |
+| Hungarian | 47.8 | 139.1 | 0.59 |
+| Long Beach | 59.4 | 122.8 | 1.32 |
+| Switzerland | 55.3 | 121.6 | 0.65 |
+
+Age, peak heart rate, and ST depression still separate `num = 0` from `num > 0` at Cleveland and in the processed Hungarian file. Long Beach is older in both groups, and peak heart rate barely moves (124.9 vs 122.2). Switzerland's age gap is 54.6 vs 55.4.
+
+| Site | Mean age, num = 0 | Mean age, num > 0 | Mean thalach, num = 0 | Mean thalach, num > 0 | Mean oldpeak, num = 0 | Mean oldpeak, num > 0 |
+|---|---:|---:|---:|---:|---:|---:|
+| Cleveland | 52.6 | 56.6 | 158.4 | 139.3 | 0.59 | 1.57 |
+| Hungarian | 46.9 | 49.5 | 145.0 | 128.8 | 0.21 | 1.25 |
+| Long Beach | 56.8 | 60.2 | 124.9 | 122.2 | 0.74 | 1.47 |
+| Switzerland | 54.6 | 55.4 | 136.6 | 120.5 | 0.54 | 0.66 |
+
+![Age, peak heart rate, and ST depression by hospital](analysis/figures/numeric_by_source.png)
+
+Exercise-induced angina keeps a higher disease rate at Cleveland (63/204 without it, 76/99 with it) and in Hungary (36/204 without it, 70/89 with it). At Long Beach the observed rates are 32/52 and 83/95. In Switzerland both sides are already high: 61/68 without angina and 53/54 with it.
+
+Asymptomatic chest pain (type 4) is the high-rate group where the cell is large: Cleveland 105/144 (72.9%), Hungary 83/123 (67.5%), Long Beach 108/131 (82.4%), Switzerland 96/98 (98.0%). Atypical angina (type 2) stays low at Cleveland (9/50) and in Hungary (8/106). Long Beach has 14 of those rows, Switzerland 4.
+
+The sex gap is readable at Cleveland (25/97 women, 114/206 men) and in Hungary (12/81 women, 94/213 men). Long Beach has 6 women in this file, and Switzerland has 10, all 10 with `num > 0`.
+
 ## Pooled comparisons
 
 Numbers below are from `analysis/results/eda_summary.txt` (920 rows, zeros already removed). Means use whatever non-missing values each column has. Each Mann–Whitney test of healthy vs disease has p < 0.01. The largest of those five p-values is resting blood pressure, 0.0013.

@@ -29,6 +29,9 @@ SOURCES = {
 }
 NUMERIC = ["age", "trestbps", "chol", "thalach", "oldpeak"]
 CATEGORICAL = ["sex", "cp", "fbs", "restecg", "exang", "slope", "ca", "thal"]
+# Recorded at every site, unlike ca and thal.
+SITE_CATEGORICAL = ["sex", "cp", "exang"]
+SOURCE_ORDER = ["Cleveland", "Hungarian", "LongBeachVA", "Switzerland"]
 
 
 class _Tee:
@@ -102,6 +105,29 @@ def run() -> None:
         rows.append((col, a.mean(), b.mean(), p))
     print(pd.DataFrame(rows, columns=["feature", "mean_healthy", "mean_disease", "p_value"]).round(4))
 
+    section("Numeric means by source")
+    print(df.groupby("source")[NUMERIC].mean().reindex(SOURCE_ORDER).round(2).T)
+
+    section("Numeric means by source and target")
+    print(
+        df.groupby(["source", "target"])[NUMERIC]
+        .mean()
+        .reindex(pd.MultiIndex.from_product([SOURCE_ORDER, [0, 1]], names=["source", "target"]))
+        .round(2)
+    )
+
+    section("Disease rate by sex, chest pain, and exercise angina within each source")
+    for col in SITE_CATEGORICAL:
+        sub = df[["source", col, "target"]].dropna()
+        rate = (
+            sub.groupby(["source", col])["target"]
+            .agg(["count", "mean"])
+            .reindex(pd.MultiIndex.from_product([SOURCE_ORDER, sorted(sub[col].unique())], names=["source", col]))
+            .round(3)
+        )
+        print(f"\n[{col}]")
+        print(rate)
+
     section("Categorical features: disease rate per level + chi-square p-value")
     for col in CATEGORICAL:
         sub = df[[col, "target"]].dropna()
@@ -133,6 +159,18 @@ def run() -> None:
         ax.set_title(f"Disease rate by {col}")
         ax.set_ylim(0, 1)
     save_fig(fig, "categorical_disease_rate.png")
+
+    site_numeric = ["age", "thalach", "oldpeak"]
+    fig, axes = plt.subplots(1, len(site_numeric), figsize=(14, 4.5))
+    for ax, col in zip(axes, site_numeric):
+        sns.boxplot(
+            data=df, x="source", y=col, hue="target",
+            order=SOURCE_ORDER, hue_order=[0, 1], fliersize=2, ax=ax,
+        )
+        ax.tick_params(axis="x", rotation=20)
+        ax.set_xlabel("")
+    fig.suptitle("Age, peak heart rate, and ST depression by hospital and disease status")
+    save_fig(fig, "numeric_by_source.png")
 
     cle = df[df.source == "Cleveland"].drop(columns=["source", "num"])
     fig, ax = plt.subplots(figsize=(10, 8))
