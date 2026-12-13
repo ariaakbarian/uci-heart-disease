@@ -92,9 +92,15 @@ def make_estimators() -> list[tuple[str, object]]:
             ),
         ),
         (
-            "mlp",
+            "neural_net",
             MLPClassifier(
-                hidden_layer_sizes=(16,),
+                hidden_layer_sizes=(32, 16),
+                activation="relu",
+                solver="adam",
+                alpha=1e-4,
+                early_stopping=True,
+                validation_fraction=0.15,
+                n_iter_no_change=20,
                 max_iter=2000,
                 random_state=SEED,
             ),
@@ -201,6 +207,8 @@ def run() -> None:
     print("Same folds for every model. Threshold for sensitivity and specificity is 0.5.")
     print("majority is the accuracy of always predicting the larger class in that same set.")
     print("soft_vote is the mean probability of logistic, forest, and hist_boosting.")
+    print("neural_net is a feedforward network: 32 ReLU units, then 16, trained with Adam.")
+    print("Early stopping uses 15% of each training split and does not see the test rows.")
     print("Settings are fixed. This is a comparison, not a search over hyperparameters.")
     cleveland_proba = {}
     for name, pipe in pipelines(CLEVELAND_NUM, CLEVELAND_CAT).items():

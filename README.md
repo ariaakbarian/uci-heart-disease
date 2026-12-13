@@ -119,7 +119,7 @@ Other plots: `analysis/figures/categorical_disease_rate.png`, `analysis/figures/
 
 `analysis/models.py` predicts `target = (num > 0)`. Every score below is from `analysis/results/model_summary.txt`. The settings are fixed, so the table is a comparison of model families, not a tuned leaderboard. These scores are not a diagnosis.
 
-On Cleveland every model sees all 13 processed attributes and the same stratified 5-fold split. Median and mode imputation are fit on the training fold only. `soft_vote` is the mean of the logistic, random-forest, and histogram-boosting probabilities from those folds. Always predicting the larger Cleveland class (no disease, 164/303) is right 54.1% of the time. Sensitivity and specificity use a probability cutoff of 0.5.
+On Cleveland every model sees all 13 processed attributes and the same stratified 5-fold split. Median and mode imputation are fit on the training fold only. `soft_vote` is the mean of the logistic, random-forest, and histogram-boosting probabilities from those folds. The neural net is a feedforward network with ReLU layers of 32 and 16 units, trained with Adam. Early stopping holds out 15% of each training split and does not see the rows being scored. Always predicting the larger Cleveland class (no disease, 164/303) is right 54.1% of the time. Sensitivity and specificity use a probability cutoff of 0.5.
 
 | Model | AUC | Accuracy | Sensitivity | Specificity |
 |---|---:|---:|---:|---:|
@@ -132,9 +132,9 @@ On Cleveland every model sees all 13 processed attributes and the same stratifie
 | Histogram gradient boosting | 0.875 | 0.809 | 0.770 | 0.841 |
 | Gaussian naive Bayes | 0.871 | 0.809 | 0.763 | 0.848 |
 | Decision tree, depth 3 | 0.851 | 0.802 | 0.748 | 0.848 |
-| Multilayer perceptron, 16 units | 0.840 | 0.769 | 0.734 | 0.799 |
+| Neural net, layers 32 and 16 | 0.841 | 0.779 | 0.705 | 0.841 |
 
-The forest has the highest AUC. The logistic regression has the highest accuracy. Averaging the three members of the vote does not beat the forest on AUC. It sits between the forest and the logistic regression, with higher specificity than the forest and lower sensitivity.
+The forest has the highest AUC. The logistic regression has the highest accuracy. Averaging the three members of the vote does not beat the forest on AUC. It sits between the forest and the logistic regression, with higher specificity than the forest and lower sensitivity. The neural net is last on this split, at an AUC of 0.841.
 
 ![Cleveland out-of-fold ROC](analysis/figures/roc_cleveland.png)
 
@@ -154,12 +154,12 @@ The second check holds out one hospital at a time and trains on the other three.
 | Logistic regression | 0.867 | 0.884 | 0.746 | 0.725 | 0.805 |
 | RBF support vector machine | 0.841 | 0.872 | 0.717 | 0.788 | 0.805 |
 | Histogram gradient boosting | 0.834 | 0.859 | 0.691 | 0.791 | 0.794 |
-| Multilayer perceptron | 0.856 | 0.835 | 0.704 | 0.705 | 0.775 |
+| Neural net, layers 32 and 16 | 0.763 | 0.837 | 0.723 | 0.687 | 0.753 |
 | Decision tree, depth 3 | 0.800 | 0.838 | 0.686 | 0.655 | 0.744 |
 
 ![Held-out hospital AUC](analysis/figures/model_auc_by_site.png)
 
-Held-out AUC stays in a band around 0.83–0.89 for Cleveland and Hungary. It falls for Long Beach and Switzerland, whichever model is used. The majority-class rule on those two sites is already strong: 74.5% at Long Beach and 93.5% in Switzerland (115/123). No model in this list beats 93.5% accuracy on Switzerland. The highest Swiss accuracy is Gaussian naive Bayes at 0.821. AUC there is still above 0.5, and the largest of those AUCs is k-nearest neighbors at 0.813. Combining models does not remove the hospital difference.
+For the linear models, the forest, and the vote, held-out AUC stays in a band around 0.83–0.89 for Cleveland and Hungary. The neural net falls to 0.763 when Cleveland is held out. Every model falls further on Long Beach and Switzerland. The majority-class rule on those two sites is already strong: 74.5% at Long Beach and 93.5% in Switzerland (115/123). No model in this list beats 93.5% accuracy on Switzerland. The highest Swiss accuracy is Gaussian naive Bayes at 0.821. AUC there is still above 0.5, and the largest of those AUCs is k-nearest neighbors at 0.813. Combining models does not remove the hospital difference.
 
 ## Running
 

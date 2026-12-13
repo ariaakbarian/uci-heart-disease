@@ -5,6 +5,8 @@ Cleveland, stratified 5-fold, out of fold
 Same folds for every model. Threshold for sensitivity and specificity is 0.5.
 majority is the accuracy of always predicting the larger class in that same set.
 soft_vote is the mean probability of logistic, forest, and hist_boosting.
+neural_net is a feedforward network: 32 ReLU units, then 16, trained with Adam.
+Early stopping uses 15% of each training split and does not see the test rows.
 Settings are fixed. This is a comparison, not a search over hyperparameters.
 forest            n=303  pos=139  AUC=0.914  acc=0.822  majority=0.541  sens=0.791  spec=0.848
 soft_vote         n=303  pos=139  AUC=0.910  acc=0.822  majority=0.541  sens=0.755  spec=0.878
@@ -15,7 +17,7 @@ knn               n=303  pos=139  AUC=0.896  acc=0.815  majority=0.541  sens=0.7
 hist_boosting     n=303  pos=139  AUC=0.875  acc=0.809  majority=0.541  sens=0.770  spec=0.841
 gaussian_nb       n=303  pos=139  AUC=0.871  acc=0.809  majority=0.541  sens=0.763  spec=0.848
 tree              n=303  pos=139  AUC=0.851  acc=0.802  majority=0.541  sens=0.748  spec=0.848
-mlp               n=303  pos=139  AUC=0.840  acc=0.769  majority=0.541  sens=0.734  spec=0.799
+neural_net        n=303  pos=139  AUC=0.841  acc=0.779  majority=0.541  sens=0.705  spec=0.841
 
 ======================================================================
 Cleveland logistic coefficients, fit on all 303 rows
@@ -62,7 +64,7 @@ forest            Cleveland AUC=0.866 acc=0.766  Hungarian AUC=0.883 acc=0.789  
 logistic          Cleveland AUC=0.867 acc=0.772  Hungarian AUC=0.884 acc=0.776  LongBeachVA AUC=0.746 acc=0.745  Switzerland AUC=0.725 acc=0.748  mean_auc=0.805
 svc_rbf           Cleveland AUC=0.841 acc=0.723  Hungarian AUC=0.872 acc=0.765  LongBeachVA AUC=0.717 acc=0.740  Switzerland AUC=0.788 acc=0.732  mean_auc=0.805
 hist_boosting     Cleveland AUC=0.834 acc=0.736  Hungarian AUC=0.859 acc=0.762  LongBeachVA AUC=0.691 acc=0.765  Switzerland AUC=0.791 acc=0.724  mean_auc=0.794
-mlp               Cleveland AUC=0.856 acc=0.766  Hungarian AUC=0.835 acc=0.745  LongBeachVA AUC=0.704 acc=0.705  Switzerland AUC=0.705 acc=0.724  mean_auc=0.775
+neural_net        Cleveland AUC=0.763 acc=0.703  Hungarian AUC=0.837 acc=0.748  LongBeachVA AUC=0.723 acc=0.735  Switzerland AUC=0.687 acc=0.780  mean_auc=0.753
 tree              Cleveland AUC=0.800 acc=0.630  Hungarian AUC=0.838 acc=0.670  LongBeachVA AUC=0.686 acc=0.745  Switzerland AUC=0.655 acc=0.659  mean_auc=0.744
 
 ======================================================================
@@ -123,11 +125,11 @@ Hungarian         n=294  pos=106  AUC=0.838  acc=0.670  majority=0.639  sens=0.8
 LongBeachVA       n=200  pos=149  AUC=0.686  acc=0.745  majority=0.745  sens=0.919  spec=0.235
 Switzerland       n=123  pos=115  AUC=0.655  acc=0.659  majority=0.935  sens=0.678  spec=0.375
 
-[mlp]
-Cleveland         n=303  pos=139  AUC=0.856  acc=0.766  majority=0.541  sens=0.892  spec=0.659
-Hungarian         n=294  pos=106  AUC=0.835  acc=0.745  majority=0.639  sens=0.877  spec=0.670
-LongBeachVA       n=200  pos=149  AUC=0.704  acc=0.705  majority=0.745  sens=0.826  spec=0.353
-Switzerland       n=123  pos=115  AUC=0.705  acc=0.724  majority=0.935  sens=0.730  spec=0.625
+[neural_net]
+Cleveland         n=303  pos=139  AUC=0.763  acc=0.703  majority=0.541  sens=0.612  spec=0.780
+Hungarian         n=294  pos=106  AUC=0.837  acc=0.748  majority=0.639  sens=0.849  spec=0.691
+LongBeachVA       n=200  pos=149  AUC=0.723  acc=0.735  majority=0.745  sens=0.839  spec=0.431
+Switzerland       n=123  pos=115  AUC=0.687  acc=0.780  majority=0.935  sens=0.791  spec=0.625
 
 Saved analysis/figures/roc_cleveland.png
 Saved analysis/figures/model_auc_cleveland.png
