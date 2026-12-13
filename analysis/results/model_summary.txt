@@ -2,10 +2,20 @@
 ======================================================================
 Cleveland, stratified 5-fold, out of fold
 ======================================================================
-Threshold for sensitivity and specificity is 0.5.
+Same folds for every model. Threshold for sensitivity and specificity is 0.5.
 majority is the accuracy of always predicting the larger class in that same set.
-logistic                n=303  pos=139  AUC=0.909  acc=0.851  majority=0.541  sens=0.813  spec=0.884
-forest                  n=303  pos=139  AUC=0.914  acc=0.822  majority=0.541  sens=0.791  spec=0.848
+soft_vote is the mean probability of logistic, forest, and hist_boosting.
+Settings are fixed. This is a comparison, not a search over hyperparameters.
+forest            n=303  pos=139  AUC=0.914  acc=0.822  majority=0.541  sens=0.791  spec=0.848
+soft_vote         n=303  pos=139  AUC=0.910  acc=0.822  majority=0.541  sens=0.755  spec=0.878
+logistic          n=303  pos=139  AUC=0.909  acc=0.851  majority=0.541  sens=0.813  spec=0.884
+lda               n=303  pos=139  AUC=0.905  acc=0.848  majority=0.541  sens=0.799  spec=0.890
+svc_rbf           n=303  pos=139  AUC=0.898  acc=0.828  majority=0.541  sens=0.813  spec=0.841
+knn               n=303  pos=139  AUC=0.896  acc=0.815  majority=0.541  sens=0.741  spec=0.878
+hist_boosting     n=303  pos=139  AUC=0.875  acc=0.809  majority=0.541  sens=0.770  spec=0.841
+gaussian_nb       n=303  pos=139  AUC=0.871  acc=0.809  majority=0.541  sens=0.763  spec=0.848
+tree              n=303  pos=139  AUC=0.851  acc=0.802  majority=0.541  sens=0.748  spec=0.848
+mlp               n=303  pos=139  AUC=0.840  acc=0.769  majority=0.541  sens=0.734  spec=0.799
 
 ======================================================================
 Cleveland logistic coefficients, fit on all 303 rows
@@ -43,17 +53,82 @@ Leave-one-hospital-out, shared features only
 ======================================================================
 Features: age, trestbps, thalach, oldpeak, sex, cp, exang, restecg
 chol, slope, fbs, ca, and thal are left out. Their missingness follows the hospital.
+mean_auc is the unweighted mean of the four held-out AUCs, not a pooled AUC.
+knn               Cleveland AUC=0.853 acc=0.739  Hungarian AUC=0.873 acc=0.776  LongBeachVA AUC=0.725 acc=0.730  Switzerland AUC=0.813 acc=0.789  mean_auc=0.816
+gaussian_nb       Cleveland AUC=0.863 acc=0.776  Hungarian AUC=0.885 acc=0.803  LongBeachVA AUC=0.738 acc=0.745  Switzerland AUC=0.777 acc=0.821  mean_auc=0.816
+soft_vote         Cleveland AUC=0.863 acc=0.756  Hungarian AUC=0.885 acc=0.793  LongBeachVA AUC=0.726 acc=0.740  Switzerland AUC=0.771 acc=0.772  mean_auc=0.811
+lda               Cleveland AUC=0.865 acc=0.776  Hungarian AUC=0.885 acc=0.803  LongBeachVA AUC=0.740 acc=0.755  Switzerland AUC=0.754 acc=0.780  mean_auc=0.811
+forest            Cleveland AUC=0.866 acc=0.766  Hungarian AUC=0.883 acc=0.789  LongBeachVA AUC=0.715 acc=0.750  Switzerland AUC=0.771 acc=0.748  mean_auc=0.809
+logistic          Cleveland AUC=0.867 acc=0.772  Hungarian AUC=0.884 acc=0.776  LongBeachVA AUC=0.746 acc=0.745  Switzerland AUC=0.725 acc=0.748  mean_auc=0.805
+svc_rbf           Cleveland AUC=0.841 acc=0.723  Hungarian AUC=0.872 acc=0.765  LongBeachVA AUC=0.717 acc=0.740  Switzerland AUC=0.788 acc=0.732  mean_auc=0.805
+hist_boosting     Cleveland AUC=0.834 acc=0.736  Hungarian AUC=0.859 acc=0.762  LongBeachVA AUC=0.691 acc=0.765  Switzerland AUC=0.791 acc=0.724  mean_auc=0.794
+mlp               Cleveland AUC=0.856 acc=0.766  Hungarian AUC=0.835 acc=0.745  LongBeachVA AUC=0.704 acc=0.705  Switzerland AUC=0.705 acc=0.724  mean_auc=0.775
+tree              Cleveland AUC=0.800 acc=0.630  Hungarian AUC=0.838 acc=0.670  LongBeachVA AUC=0.686 acc=0.745  Switzerland AUC=0.655 acc=0.659  mean_auc=0.744
 
-[logistic]
-Cleveland               n=303  pos=139  AUC=0.867  acc=0.772  majority=0.541  sens=0.842  spec=0.713
-Hungarian               n=294  pos=106  AUC=0.884  acc=0.776  majority=0.639  sens=0.830  spec=0.745
-LongBeachVA             n=200  pos=149  AUC=0.746  acc=0.745  majority=0.745  sens=0.852  spec=0.431
-Switzerland             n=123  pos=115  AUC=0.725  acc=0.748  majority=0.935  sens=0.757  spec=0.625
+======================================================================
+Leave-one-hospital-out detail
+======================================================================
 
 [forest]
-Cleveland               n=303  pos=139  AUC=0.866  acc=0.766  majority=0.541  sens=0.906  spec=0.646
-Hungarian               n=294  pos=106  AUC=0.883  acc=0.789  majority=0.639  sens=0.906  spec=0.723
-LongBeachVA             n=200  pos=149  AUC=0.715  acc=0.750  majority=0.745  sens=0.866  spec=0.412
-Switzerland             n=123  pos=115  AUC=0.771  acc=0.748  majority=0.935  sens=0.757  spec=0.625
+Cleveland         n=303  pos=139  AUC=0.866  acc=0.766  majority=0.541  sens=0.906  spec=0.646
+Hungarian         n=294  pos=106  AUC=0.883  acc=0.789  majority=0.639  sens=0.906  spec=0.723
+LongBeachVA       n=200  pos=149  AUC=0.715  acc=0.750  majority=0.745  sens=0.866  spec=0.412
+Switzerland       n=123  pos=115  AUC=0.771  acc=0.748  majority=0.935  sens=0.757  spec=0.625
+
+[soft_vote]
+Cleveland         n=303  pos=139  AUC=0.863  acc=0.756  majority=0.541  sens=0.856  spec=0.671
+Hungarian         n=294  pos=106  AUC=0.885  acc=0.793  majority=0.639  sens=0.887  spec=0.739
+LongBeachVA       n=200  pos=149  AUC=0.726  acc=0.740  majority=0.745  sens=0.859  spec=0.392
+Switzerland       n=123  pos=115  AUC=0.771  acc=0.772  majority=0.935  sens=0.783  spec=0.625
+
+[logistic]
+Cleveland         n=303  pos=139  AUC=0.867  acc=0.772  majority=0.541  sens=0.842  spec=0.713
+Hungarian         n=294  pos=106  AUC=0.884  acc=0.776  majority=0.639  sens=0.830  spec=0.745
+LongBeachVA       n=200  pos=149  AUC=0.746  acc=0.745  majority=0.745  sens=0.852  spec=0.431
+Switzerland       n=123  pos=115  AUC=0.725  acc=0.748  majority=0.935  sens=0.757  spec=0.625
+
+[lda]
+Cleveland         n=303  pos=139  AUC=0.865  acc=0.776  majority=0.541  sens=0.871  spec=0.695
+Hungarian         n=294  pos=106  AUC=0.885  acc=0.803  majority=0.639  sens=0.840  spec=0.782
+LongBeachVA       n=200  pos=149  AUC=0.740  acc=0.755  majority=0.745  sens=0.852  spec=0.471
+Switzerland       n=123  pos=115  AUC=0.754  acc=0.780  majority=0.935  sens=0.791  spec=0.625
+
+[svc_rbf]
+Cleveland         n=303  pos=139  AUC=0.841  acc=0.723  majority=0.541  sens=0.885  spec=0.585
+Hungarian         n=294  pos=106  AUC=0.872  acc=0.765  majority=0.639  sens=0.906  spec=0.686
+LongBeachVA       n=200  pos=149  AUC=0.717  acc=0.740  majority=0.745  sens=0.859  spec=0.392
+Switzerland       n=123  pos=115  AUC=0.788  acc=0.732  majority=0.935  sens=0.739  spec=0.625
+
+[knn]
+Cleveland         n=303  pos=139  AUC=0.853  acc=0.739  majority=0.541  sens=0.849  spec=0.646
+Hungarian         n=294  pos=106  AUC=0.873  acc=0.776  majority=0.639  sens=0.896  spec=0.707
+LongBeachVA       n=200  pos=149  AUC=0.725  acc=0.730  majority=0.745  sens=0.826  spec=0.451
+Switzerland       n=123  pos=115  AUC=0.813  acc=0.789  majority=0.935  sens=0.791  spec=0.750
+
+[hist_boosting]
+Cleveland         n=303  pos=139  AUC=0.834  acc=0.736  majority=0.541  sens=0.856  spec=0.634
+Hungarian         n=294  pos=106  AUC=0.859  acc=0.762  majority=0.639  sens=0.877  spec=0.697
+LongBeachVA       n=200  pos=149  AUC=0.691  acc=0.765  majority=0.745  sens=0.886  spec=0.412
+Switzerland       n=123  pos=115  AUC=0.791  acc=0.724  majority=0.935  sens=0.730  spec=0.625
+
+[gaussian_nb]
+Cleveland         n=303  pos=139  AUC=0.863  acc=0.776  majority=0.541  sens=0.784  spec=0.768
+Hungarian         n=294  pos=106  AUC=0.885  acc=0.803  majority=0.639  sens=0.792  spec=0.809
+LongBeachVA       n=200  pos=149  AUC=0.738  acc=0.745  majority=0.745  sens=0.839  spec=0.471
+Switzerland       n=123  pos=115  AUC=0.777  acc=0.821  majority=0.935  sens=0.835  spec=0.625
+
+[tree]
+Cleveland         n=303  pos=139  AUC=0.800  acc=0.630  majority=0.541  sens=0.914  spec=0.390
+Hungarian         n=294  pos=106  AUC=0.838  acc=0.670  majority=0.639  sens=0.887  spec=0.548
+LongBeachVA       n=200  pos=149  AUC=0.686  acc=0.745  majority=0.745  sens=0.919  spec=0.235
+Switzerland       n=123  pos=115  AUC=0.655  acc=0.659  majority=0.935  sens=0.678  spec=0.375
+
+[mlp]
+Cleveland         n=303  pos=139  AUC=0.856  acc=0.766  majority=0.541  sens=0.892  spec=0.659
+Hungarian         n=294  pos=106  AUC=0.835  acc=0.745  majority=0.639  sens=0.877  spec=0.670
+LongBeachVA       n=200  pos=149  AUC=0.704  acc=0.705  majority=0.745  sens=0.826  spec=0.353
+Switzerland       n=123  pos=115  AUC=0.705  acc=0.724  majority=0.935  sens=0.730  spec=0.625
 
 Saved analysis/figures/roc_cleveland.png
+Saved analysis/figures/model_auc_cleveland.png
+Saved analysis/figures/model_auc_by_site.png
