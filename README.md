@@ -1,6 +1,6 @@
 # UCI Heart Disease
 
-Angiography records from four hospitals, 920 patients, as released by the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/45/heart+disease). The original files are in `data/uci/` and were not edited. `analysis/eda.py` builds one table from the four processed files and writes the plots. `notebooks/cleveland.ipynb` is a closer look at the Cleveland file with Pandas.
+Angiography records from four hospitals, 920 patients, as released by the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/45/heart+disease). The original files are in `data/uci/` and were not edited. `analysis/eda.py` builds one table from the four processed files and writes the plots. `analysis/models.py` fits two classifiers and scores them without treating the four hospitals as one sample. `notebooks/cleveland.ipynb` is a closer look at the Cleveland file with Pandas.
 
 ## Layout
 
@@ -8,8 +8,10 @@ Angiography records from four hospitals, 920 patients, as released by the [UCI M
 data/uci/                  original archive (raw files, processed files, costs/)
 data/combined.csv          920 rows, produced by analysis/eda.py
 analysis/eda.py
+analysis/models.py
 analysis/figures/          plots from the last run
 analysis/results/eda_summary.txt
+analysis/results/model_summary.txt
 notebooks/cleveland.ipynb
 ```
 
@@ -113,6 +115,34 @@ The high rate among asymptomatic patients fits this cohort: the rows are people 
 
 Other plots: `analysis/figures/categorical_disease_rate.png`, `analysis/figures/corr_cleveland.png` (Spearman, Cleveland only, including `target`).
 
+## Models
+
+`analysis/models.py` predicts `target = (num > 0)`. The numbers below are from `analysis/results/model_summary.txt`. They are not a diagnosis.
+
+On Cleveland the model sees all 13 processed attributes. Each row is scored by a model trained on the other folds of a stratified 5-fold split. Median and mode imputation are fit on the training fold only. Always predicting the larger Cleveland class (no disease, 164/303) is right 54.1% of the time.
+
+| Model | AUC | Accuracy | Sensitivity | Specificity |
+|---|---:|---:|---:|---:|
+| Logistic regression | 0.909 | 0.851 | 0.813 | 0.884 |
+| Random forest | 0.914 | 0.822 | 0.791 | 0.848 |
+
+Sensitivity and specificity use a probability cutoff of 0.5. The forest has the higher AUC. The logistic regression has the higher accuracy and specificity on this split.
+
+![Cleveland out-of-fold ROC](analysis/figures/roc_cleveland.png)
+
+A separate logistic regression fit on all 303 Cleveland rows, not the model that produced the AUC, puts the largest positive weights on asymptomatic chest pain (`cp` 4), fluoroscopy vessel count (`ca`), and a reversible thallium defect (`thal` 7).
+
+The second check holds out one hospital at a time and trains on the other three. `chol`, `slope`, `fbs`, `ca`, and `thal` are omitted, because a missing value there mostly means "this hospital did not record it." The fields that remain are age, resting blood pressure, peak heart rate, ST depression, sex, chest pain, exercise angina, and resting ECG.
+
+| Held-out site | Logistic AUC | Logistic accuracy | Forest AUC | Forest accuracy | Majority-class accuracy |
+|---|---:|---:|---:|---:|---:|
+| Cleveland | 0.867 | 0.772 | 0.866 | 0.766 | 0.541 |
+| Hungarian | 0.884 | 0.776 | 0.883 | 0.789 | 0.639 |
+| Long Beach | 0.746 | 0.745 | 0.715 | 0.750 | 0.745 |
+| Switzerland | 0.725 | 0.748 | 0.771 | 0.748 | 0.935 |
+
+At Long Beach, logistic accuracy ties always predicting disease. In Switzerland that rule is right on 115/123 rows, and both models are less accurate than it. Their AUC is still above 0.5. Swiss specificity at the 0.5 cutoff is 5 of the 8 rows with `num = 0`.
+
 ## Running
 
 Checked with Python 3.14.5 and pandas 3.0.3.
@@ -120,9 +150,10 @@ Checked with Python 3.14.5 and pandas 3.0.3.
 ```bash
 pip install -r requirements.txt
 python analysis/eda.py
+python analysis/models.py
 ```
 
-That rewrites `data/combined.csv`, the four figures, and `analysis/results/eda_summary.txt`.
+`analysis/eda.py` rewrites `data/combined.csv`, its four figures, and `analysis/results/eda_summary.txt`. `analysis/models.py` rewrites `analysis/figures/roc_cleveland.png` and `analysis/results/model_summary.txt`.
 
 The notebook resolves `processed.cleveland.data` from either the repository root or `notebooks/` as the working directory. The last cell writes `cleveland_clean.csv` into the working directory. That file is gitignored.
 

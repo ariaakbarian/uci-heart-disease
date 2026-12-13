@@ -1,0 +1,59 @@
+
+======================================================================
+Cleveland, stratified 5-fold, out of fold
+======================================================================
+Threshold for sensitivity and specificity is 0.5.
+majority is the accuracy of always predicting the larger class in that same set.
+logistic                n=303  pos=139  AUC=0.909  acc=0.851  majority=0.541  sens=0.813  spec=0.884
+forest                  n=303  pos=139  AUC=0.914  acc=0.822  majority=0.541  sens=0.791  spec=0.848
+
+======================================================================
+Cleveland logistic coefficients, fit on all 303 rows
+======================================================================
+Signs describe the full Cleveland fit. The AUC above does not use this fit.
+         feature   coef
+     cat__cp_4.0  1.099
+         num__ca  1.084
+   cat__thal_7.0  0.783
+    cat__sex_0.0 -0.653
+    cat__sex_1.0  0.652
+     cat__cp_1.0 -0.644
+     cat__cp_3.0 -0.582
+  cat__slope_2.0  0.515
+   cat__thal_3.0 -0.475
+  cat__slope_1.0 -0.454
+    num__oldpeak  0.406
+  cat__exang_0.0 -0.377
+  cat__exang_1.0  0.376
+    num__thalach -0.375
+   num__trestbps  0.367
+   cat__thal_6.0 -0.309
+cat__restecg_0.0 -0.265
+       num__chol  0.201
+cat__restecg_2.0  0.173
+    cat__fbs_1.0 -0.167
+    cat__fbs_0.0  0.165
+     cat__cp_2.0  0.125
+        num__age -0.110
+cat__restecg_1.0  0.091
+  cat__slope_3.0 -0.062
+
+======================================================================
+Leave-one-hospital-out, shared features only
+======================================================================
+Features: age, trestbps, thalach, oldpeak, sex, cp, exang, restecg
+chol, slope, fbs, ca, and thal are left out. Their missingness follows the hospital.
+
+[logistic]
+Cleveland               n=303  pos=139  AUC=0.867  acc=0.772  majority=0.541  sens=0.842  spec=0.713
+Hungarian               n=294  pos=106  AUC=0.884  acc=0.776  majority=0.639  sens=0.830  spec=0.745
+LongBeachVA             n=200  pos=149  AUC=0.746  acc=0.745  majority=0.745  sens=0.852  spec=0.431
+Switzerland             n=123  pos=115  AUC=0.725  acc=0.748  majority=0.935  sens=0.757  spec=0.625
+
+[forest]
+Cleveland               n=303  pos=139  AUC=0.866  acc=0.766  majority=0.541  sens=0.906  spec=0.646
+Hungarian               n=294  pos=106  AUC=0.883  acc=0.789  majority=0.639  sens=0.906  spec=0.723
+LongBeachVA             n=200  pos=149  AUC=0.715  acc=0.750  majority=0.745  sens=0.866  spec=0.412
+Switzerland             n=123  pos=115  AUC=0.771  acc=0.748  majority=0.935  sens=0.757  spec=0.625
+
+Saved analysis/figures/roc_cleveland.png
